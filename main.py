@@ -56,7 +56,7 @@ from src.state import AgentState
 # ── Page configuration ──────────────────────────────────────────────────────
 st.set_page_config(
     page_title="Debales AI Assistant",
-    page_icon="🤖",
+    page_icon="https://debales.ai/assets/images/logo.png",
     layout="centered",
 )
 
@@ -64,25 +64,130 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
     html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
 
-    .stApp {
-        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-        min-height: 100vh;
+    /* Hide default Streamlit header and adjust main padding */
+    [data-testid="stHeader"] {
+        display: none;
+    }
+    .block-container {
+        padding-top: 6rem !important;
     }
 
-    /* Chat bubbles */
+    /* Main background mimicking debales.ai */
+    .stApp {
+        background: radial-gradient(circle at 50% -20%, #2f125a 0%, #05000a 60%) !important;
+        background-color: #05000a !important;
+        color: white;
+    }
+
+    /* Fixed Navigation Bar */
+    .debales-nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 70px;
+        background: rgba(5, 0, 10, 0.7);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 40px;
+        z-index: 999999;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    
+    .debales-logo {
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: white !important;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .debales-logo-icon {
+        background: linear-gradient(135deg, #7b2ff7, #1eb9ff);
+        border-radius: 4px;
+        width: 20px;
+        height: 20px;
+        display: inline-block;
+        box-shadow: 0 0 10px rgba(123, 47, 247, 0.5);
+    }
+
+    .debales-links {
+        display: flex;
+        gap: 32px;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    .debales-links a {
+        color: rgba(255,255,255,0.7) !important;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+    
+    .debales-links a:hover {
+        color: white !important;
+    }
+
+    .debales-auth {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+    }
+
+    .debales-btn-outline {
+        border: 1px solid rgba(255,255,255,0.2);
+        background: transparent;
+        color: white !important;
+        padding: 8px 20px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: background 0.2s, border-color 0.2s;
+    }
+    .debales-btn-outline:hover {
+        background: rgba(255,255,255,0.05);
+        border-color: rgba(255,255,255,0.4);
+    }
+
+    .debales-btn-solid {
+        background: white;
+        color: black !important;
+        padding: 8px 20px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: opacity 0.2s;
+    }
+    .debales-btn-solid:hover {
+        opacity: 0.9;
+    }
+
+    /* Chat bubbles and inputs */
     [data-testid="stChatMessage"] {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid rgba(255, 255, 255, 0.05) !important;
         border-radius: 12px;
         backdrop-filter: blur(8px);
         margin-bottom: 0.6rem;
     }
+    
+    [data-testid="stChatInput"] {
+        border-color: rgba(255,255,255,0.1) !important;
+        background: rgba(0,0,0,0.4) !important;
+    }
 
-    /* Header pill */
+    /* Header pill / tags */
     .header-pill {
         display: inline-block;
         background: linear-gradient(90deg, #7b2ff7, #f107a3);
@@ -92,7 +197,7 @@ st.markdown(
         font-size: 0.75rem;
         font-weight: 600;
         letter-spacing: 0.05em;
-        margin-bottom: 0.25rem;
+        margin-bottom: 1rem;
     }
 
     /* Route badge */
@@ -113,11 +218,34 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# ── Header ──────────────────────────────────────────────────────────────────
-st.markdown('<div class="header-pill">powered by Groq · LangGraph · RAG</div>', unsafe_allow_html=True)
-st.title("🤖 Debales AI Assistant")
-st.caption("Ask anything about Debales AI or the world. I'll route your query intelligently.")
-st.divider()
+# ── Header Navigation Bar ───────────────────────────────────────────────────
+st.markdown(
+    """
+    <div class="debales-nav">
+        <a href="https://debales.ai/" target="_blank" class="debales-logo">
+            <span class="debales-logo-icon"></span> Debales.ai
+        </a>
+        <div class="debales-links">
+            <a href="https://debales.ai/logistics?utm_source=debales&utm_medium=website&utm_campaign=navbar_link&utm_content=homepage" target="_blank">Logistics</a>
+            <a href="https://debales.ai/ecommerce?utm_source=debales&utm_medium=website&utm_campaign=navbar_link&utm_content=homepage" target="_blank">E-commerce</a>
+            <a href="https://debales.ai/integrations" target="_blank">Integrations</a>
+            <a href="https://debales.ai/ai-agent" target="_blank">AI Agents</a>
+            <a href="https://debales.ai/blog" target="_blank">Blog</a>
+            <a href="https://debales.ai/case-studies" target="_blank">Case Studies</a>
+        </div>
+        <div class="debales-auth">
+            <a href="https://debales.ai/signup" target="_blank" class="debales-btn-outline">Sign Up</a>
+            <a href="https://debales.ai/signin" target="_blank" class="debales-btn-solid">Sign In</a>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# ── Title Area ──────────────────────────────────────────────────────────────
+st.markdown('<div align="center"><div class="header-pill">powered by Groq · LangGraph · RAG</div></div>', unsafe_allow_html=True)
+st.markdown('<h1 style="text-align: center; font-weight: 700; margin-bottom: 0;">AI Agent Assistant</h1>', unsafe_allow_html=True)
+st.markdown('<p style="text-align: center; color: rgba(255,255,255,0.7); margin-bottom: 2rem;">Automate quoting, load building, and customer service. Ask me anything.</p>', unsafe_allow_html=True)
 
 # ── Session state ───────────────────────────────────────────────────────────
 if "messages" not in st.session_state:
