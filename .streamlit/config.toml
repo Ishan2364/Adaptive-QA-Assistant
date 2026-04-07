@@ -1,0 +1,4 @@
+[server]
+# Disable file watcher to prevent Streamlit from introspecting transformers
+# model submodules that require optional deps like torchvision
+fileWatcherType = "none"

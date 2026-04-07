@@ -1,0 +1,23 @@
+# Runtime
+langchain
+langchain-community
+langchain-core
+langchain-chroma
+langchain-groq
+langchain-huggingface
+langgraph
+
+# Vector DB & Embeddings
+chromadb
+sentence-transformers
+
+# Web Search
+google-search-results
+
+# Utilities
+python-dotenv
+requests
+
+# UI
+streamlit
+nest_asyncio
